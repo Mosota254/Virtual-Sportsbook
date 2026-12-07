@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure Football</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="menu-btn" class="icon-btn" aria-label="Open menu">☰</button>
+      <span class="brand-title">Pure Football</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="wallet-pill">
+        <span id="player-name-label">Player One</span>
+        <span class="wallet-divider">•</span>
+        <span>Bal: <strong id="balance-amount">0.00 KES</strong></span>
+      </div>
+      <button type="button" id="open-deposit-btn" class="primary-btn small-btn">Deposit</button>
+      <button type="button" id="open-withdraw-btn" class="secondary-btn small-btn">Withdraw</button>
+    </div>
+  </header>
+
+  <aside id="drawer-backdrop" class="drawer-backdrop hidden"></aside>
+
+  <nav id="side-menu" class="side-menu hidden" aria-label="Main Menu">
+    <div class="menu-header">
+      <h2>Menu</h2>
+      <button type="button" id="close-menu-btn" class="icon-btn" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="menu-wallet-summary">
+      <div>Balance: <strong id="menu-balance-label">0.00 KES</strong></div>
+      <div>Bonus: <strong id="menu-bonus-label">0 KES</strong></div>
+    </div>
+
+    <div class="menu-links">
+      <button type="button" class="menu-link" data-modal="bets-modal">My Bets</button>
+      <button type="button" id="my-transactions-btn" class="menu-link">My Transactions</button>
+      <button type="button" class="menu-link" data-modal="account-modal">Account Profile</button>
+      <button type="button" class="menu-link" data-modal="care-modal">Customer Care</button>
+      <button type="button" id="logout-btn" class="menu-item-btn">Logout</button>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="markets-panel">
+      <div class="controls-header">
+        <div id="status-tabs" class="status-tabs">
+          <button type="button" class="status-tab active" data-status="home">Home</button>
+          <button type="button" class="status-tab" data-status="live">
+            ● Live Now (<span id="live-count">0</span>)
+          </button>
+          <button type="button" class="status-tab" data-status="schedule">📅 Schedule</button>
+        </div>
+
+        <button type="button" id="refresh-live-btn" class="secondary-btn small-btn hidden">
+          ↻ Refresh Live
+        </button>
+      </div>
+
+      <div id="schedule-bar" class="schedule-bar hidden">
+        <div id="schedule-day-pills" class="schedule-day-pills"></div>
+        <input type="date" id="schedule-date-input" class="date-input" />
+      </div>
+
+      <div class="filters-row">
+        <select id="league-filter" class="select-input" aria-label="Filter by league">
+          <option value="all">All Leagues (0)</option>
+        </select>
+
+        <select id="sort-select">
+  <option value="league-asc">League</option>
+  <option value="kickoff-asc">Kickoff: Earliest First</option>
+  <option value="kickoff-desc">Kickoff: Latest First</option>
+</select>
+        <div class="search-box">
+  <span class="search-icon" aria-hidden="true">🔎</span>
+  <input
+    type="search"
+    id="search-input"
+    class="search-input"
+    placeholder="Search team or league..."
+    aria-label="Search team or league"
+  />
+</div>
+
+      <div id="market-tabs" class="market-tabs">
+        <button type="button" class="market-tab active" data-market="1x2">1X2</button>
+        <button type="button" class="market-tab" data-market="double_chance">Double Chance</button>
+        <button type="button" class="market-tab" data-market="gg_ng">GG / NG</button>
+        <button type="button" class="market-tab" data-market="ou_25">Over / Under 2.5</button>
+      </div>
+
+      <div id="matches-list" class="matches-list"></div>
+    </section>
+
+    <aside class="slip-panel">
+      <div class="slip-header">
+        <h2>Bet Slip</h2>
+        <button type="button" id="clear-slip-btn" class="link-btn">Clear</button>
+      </div>
+
+      <div id="slip-items" class="slip-items"></div>
+
+      <div class="slip-footer">
+        <label for="stake-input" class="field-label">Stake (KES)</label>
+        <input
+          type="number"
+          id="stake-input"
+          class="text-input"
+          min="1"
+          step="any"
+          placeholder="Enter stake..."
+        />
+
+<div id="min-stake-note" class="min-stake-note">
+  <span class="min-stake-check">✓</span>
+  <span>Minimum stake 20 KES</span>
+</div>
+
+<label class="bonus-toggle-card" for="use-bonus-toggle">
+  <div class="bonus-toggle-left">
+    <div class="bonus-gift-badge">🎁</div>
+    <div class="bonus-toggle-text">
+      <span class="bonus-toggle-title">Sports Bonus</span>
+      <span id="betslip-bonus-available" class="bonus-toggle-sub">KES 0.00 available</span>
+    </div>
+  </div>
+  <div class="bonus-switch-wrap">
+    <input type="checkbox" id="use-bonus-toggle" />
+    <span class="bonus-switch-slider"></span>
+  </div>
+</label>
+
+        <div class="stake-chips">
+          <button type="button" class="chip-btn" data-stake="50">50</button>
+          <button type="button" class="chip-btn" data-stake="100">100</button>
+          <button type="button" class="chip-btn" data-stake="250">250</button>
+          <button type="button" class="chip-btn" data-stake="500">500</button>
+        </div>
+
+        <div class="slip-summary-row">
+          <span>Total Odds</span>
+          <strong id="total-odds">0.00</strong>
+        </div>
+
+        <div class="slip-summary-row">
+          <span>Potential Payout</span>
+          <strong id="potential-payout">0.00 KES</strong>
+        </div>
+
+        <button type="button" id="place-bet-btn" class="primary-btn full-btn" disabled>
+          Place Bet
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Deposit Modal -->
+  <div id="deposit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="deposit-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="deposit-title">Deposit Funds</h2>
+        <button type="button" class="icon-btn close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="deposit-form">
+        <label for="deposit-amount" class="field-label">Amount (KES)</label>
+        <input
+          type="number"
+          id="deposit-amount"
+          class="text-input"
+          min="1"
+          step="any"
+          required
+          placeholder="Enter deposit amount"
+        />
+        <label for="deposit-phone" class="field-label">Phone Number</label>
+<input
+  type="tel"
+  id="deposit-phone"
+  name="deposit-phone"
+  class="text-input"
+  placeholder="Phone number"
+  autocomplete="tel"
+/>
+        <button type="submit" class="primary-btn full-btn">Confirm Deposit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Withdraw Modal -->
+  <div id="withdraw-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="withdraw-title">Withdraw Funds</h2>
+        <button type="button" class="icon-btn close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="withdraw-form">
+        <label for="withdraw-amount" class="field-label">Amount</label>
+        <input
+          type="number"
+          id="withdraw-amount"
+          class="text-input"
+          min="1"
+          step="any"
+          required
+          placeholder="Enter withdrawal amount"
+        />
+        <label for="withdraw-phone" class="field-label">Phone Number</label>
+<input
+  type="tel"
+  id="withdraw-phone"
+  name="withdraw-phone"
+  class="text-input"
+  placeholder="Phone number"
+  autocomplete="tel"
+/>
+        <p id="min-withdraw-notice" class="min-withdraw-notice">MINIMUM TO WITHDRAW IS 200KES</p>
+        <p id="withdraw-error" class="withdraw-error hidden" role="alert"></p>
+        <button type="submit" class="primary-btn full-btn">Request Withdrawal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Bets Modal -->
+  <div id="bets-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bets-title">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <h2 id="bets-title">My Bets</h2>
+        <button type="button" class="icon-btn close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="my-bets-list" class="bets-list"></div>
+    </div>
+  </div>
+
+  <!-- Account Profile Modal -->
+  <div id="account-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="account-title">Account Profile</h2>
+        <button type="button" class="icon-btn close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="account-form">
+        <label for="acc-name-input" class="field-label">Display Name</label>
+        <input type="text" id="acc-name-input" class="text-input" required />
+        <label for="profile-email" class="field-label">Email</label>
+<input
+  type="email"
+  id="profile-email"
+  name="profile-email"
+  class="text-input"
+  readonly
+  aria-readonly="true"
+/>
+       <label for="profile-phone" class="field-label">Phone Number</label>
+        <input
+          type="tel"
+          id="profile-phone"
+          name="profile-phone"
+          class="text-input"
+          placeholder="Phone number"
+          autocomplete="tel"
+        />
+        <div class="account-balance-row">
+          <span>Current Balance:</span>
+          <strong id="acc-balance-display">0.00 KES</strong>
+        </div>
+        <button type="submit" class="primary-btn full-btn">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Care Modal -->
+  <div id="care-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="care-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="care-title">Customer Care</h2>
+        <button type="button" class="icon-btn close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="care-form">
+        <label for="care-topic" class="field-label">Topic</label>
+        <select id="care-topic" class="select-input full-width">
+          <option value="Deposits & Withdrawals">Deposits &amp; Withdrawals</option>
+          <option value="Bet Settlement">Bet Settlement</option>
+          <option value="Account & Technical">Account &amp; Technical</option>
+          <option value="General">General</option>
+        </select>
+
+        <label for="care-message" class="field-label">Message</label>
+        <textarea
+          id="care-message"
+          class="textarea-input"
+          rows="4"
+          required
+          placeholder="How can we help you?"
+        ></textarea>
+
+        <div id="care-confirm" class="care-confirm hidden"></div>
+        <button type="submit" class="primary-btn full-btn">Send Message</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Match Markets Modal -->
+  <div id="match-markets-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-markets-title">
+    <div class="modal-card markets-modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="match-markets-league" class="league-label"></div>
+          <h2 id="match-markets-title">Match Markets</h2>
+        </div>
+        <button type="button" class="icon-btn close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="match-markets-body" class="match-markets-body"></div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
