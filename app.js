@@ -1043,25 +1043,45 @@ function ensureDepositUi() {
   if (!form) return;
 
   if (form.dataset.mpesaBound !== "true") {
-  form.dataset.mpesaBound = "true";
-  form.addEventListener("submit", (e) => {
-    const rawAmount = Number(input?.value || 0);
-    if (!Number.isFinite(rawAmount) || rawAmount < MIN_DEPOSIT_KES) return;
+    form.dataset.mpesaBound = "true";
+    form.addEventListener("submit", (e) => {
+      const rawAmount = Number(input?.value || 0);
+      if (!Number.isFinite(rawAmount) || rawAmount < MIN_DEPOSIT_KES) return;
 
-    const defaultPhone =
-      (state?.profilePhone || "").trim() ||
-      document.getElementById("deposit-phone")?.value.trim() ||
-      document.getElementById("mpesa-phone")?.value.trim() ||
-      "+254769625824";
+      const defaultPhone =
+        (state?.profilePhone || "").trim() ||
+        document.getElementById("deposit-phone")?.value.trim() ||
+        document.getElementById("mpesa-phone")?.value.trim() ||
+        "254769625824";
 
-    if (typeof showAuthPopup === "function") {
-      showAuthPopup(
-        `M-Pesa STK prompt sent to ${defaultPhone} for ${rawAmount} KES — enter your M-Pesa PIN to complete deposit.`,
-        "success"
+      const phoneResult = getMpesaPhoneInput(
+        `Enter your M-Pesa phone number to deposit ${rawAmount} KES:`,
+        defaultPhone
       );
-    }
-  }, true);
-}
+
+      if (phoneResult.cancelled) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+
+      if (phoneResult.error) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof showAuthPopup === "function") {
+          showAuthPopup(phoneResult.error, "error");
+        }
+        return;
+      }
+
+      if (typeof showAuthPopup === "function") {
+        showAuthPopup(
+          `M-Pesa STK prompt sent to ${phoneResult.phone} for ${rawAmount} KES — enter your M-Pesa PIN to complete deposit.`,
+          "success"
+        );
+      }
+    }, true);
+  }
 
   if (!document.getElementById("deposit-min-note")) {
     const note = document.createElement("div");
@@ -1526,26 +1546,49 @@ document.getElementById("withdraw-form")?.addEventListener("submit", (e) => {
     return;
   }
 
+  const defaultPhone =
+    (state?.profilePhone || "").trim() ||
+    document.getElementById("withdraw-phone")?.value.trim() ||
+    document.getElementById("mpesa-phone")?.value.trim() ||
+    "254769625824";
+
+  const phoneResult = getMpesaPhoneInput(
+    `Confirm or enter M-Pesa number to receive ${amt} KES:`,
+    defaultPhone
+  );
+
+  if (phoneResult.cancelled) {
+    return;
+  }
+
+  if (phoneResult.error) {
+    if (errorEl) {
+      errorEl.textContent = `⚠️${phoneResult.error}`;
+      errorEl.classList.remove("hidden");
+    }
+    if (typeof showAuthPopup === "function") {
+      showAuthPopup(phoneResult.error, "error");
+    }
+    return;
+  }
+
+  const mpesaTarget = phoneResult.phone;
+
   state.balance = Number((state.balance - amt).toFixed(2));
   state.transactions = state.transactions || [];
   state.transactions.push({
     type: "Withdrawal",
     amount: amt,
+    phone: mpesaTarget,
     date: new Date().toLocaleString()
   });
-  
-  const mpesaTarget =
-  (state?.profilePhone || "").trim() ||
-  document.getElementById("withdraw-phone")?.value.trim() ||
-  document.getElementById("mpesa-phone")?.value.trim() ||
-  "+254769625824";
 
-if (typeof showAuthPopup === "function") {
-  showAuthPopup(
-    `${amt} KES sent directly to your M-Pesa (${mpesaTarget}).`,
-    "success"
-  );
-}
+  if (typeof showAuthPopup === "function") {
+    showAuthPopup(
+      `${amt} KES sent directly to your M-Pesa (${mpesaTarget}).`,
+      "success"
+    );
+  }
 
   persistState();
   renderWalletAndMenuCounts();
@@ -2275,6 +2318,38 @@ async function enforceOneWeekLoginExpiry() {
       syncAuthVisibility();
     }
   }
+}
+
+function normalizeKenyanPhone(rawPhone) {
+  const digitsOnly = String(rawPhone || "").replace(/\D/g, "");
+
+  if (/^254[17]\d{8}$/.test(digitsOnly)) {
+    return digitsOnly;
+  }
+
+  if (/^0[17]\d{8}$/.test(digitsOnly)) {
+    return `254${digitsOnly.slice(1)}`;
+  }
+
+  return null;
+}
+
+function getMpesaPhoneInput(promptMessage, defaultPhone = "") {
+  const entered = window.prompt(promptMessage, defaultPhone);
+  if (entered === null) {
+    return { cancelled: true, phone: null };
+  }
+
+  const normalized = normalizeKenyanPhone(entered);
+  if (!normalized) {
+    return {
+      cancelled: false,
+      phone: null,
+      error: "Enter a valid Kenyan M-Pesa number (e.g., 0712345678 or 254712345678)."
+    };
+  }
+
+  return { cancelled: false, phone: normalized };
 }
 
 const MIN_BET_STAKE_KES = 20;
