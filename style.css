@@ -1141,3 +1141,54 @@ button:disabled {
   }
 }
 
+.wallet-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    max-width: 100vw;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .wallet-pill {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .wallet-actions {
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .wallet-actions .small-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+}
+
