@@ -1192,3 +1192,10 @@ button:disabled {
   }
 }
 
+/* Temporarily hide Bet Slip until we decide its placement */
+.betslip,
+.bet-slip,
+#betslip-panel {
+  display: none !important;
+}
+
