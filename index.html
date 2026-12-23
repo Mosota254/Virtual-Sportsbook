@@ -7,22 +7,22 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <button type="button" id="menu-btn" class="icon-btn" aria-label="Open menu">☰</button>
-      <span class="brand-title">Pure Football</span>
-    </div>
+ <header class="topbar">
+  <div class="topbar-left">
+    <button type="button" id="menu-btn" class="icon-btn" aria-label="Open menu">☰</button>
+    <span class="brand-title">Pure Football</span>
+  </div>
 
-    <div class="topbar-right">
-      <div class="wallet-pill">
-        <span id="player-name-label">Player One</span>
-        <span class="wallet-divider">•</span>
-        <span>Bal: <strong id="balance-amount">0.00 KES</strong></span>
-      </div>
-      <button type="button" id="open-deposit-btn" class="primary-btn small-btn">Deposit</button>
-      <button type="button" id="open-withdraw-btn" class="secondary-btn small-btn">Withdraw</button>
+  <div class="topbar-right">
+    <div class="wallet-pill">
+      <span class="balance-text">Bal: <strong id="balance-amount">0.00 KES</strong></span>
     </div>
-  </header>
+    <div class="wallet-actions">
+      <button type="button" id="open-deposit-btn" class="primary-btn small-btn">↓ Deposit</button>
+      <button type="button" id="open-withdraw-btn" class="secondary-btn small-btn">↑ Withdraw</button>
+    </div>
+  </div>
+</header>
 
   <aside id="drawer-backdrop" class="drawer-backdrop hidden"></aside>
 
