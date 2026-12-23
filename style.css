@@ -1199,3 +1199,8 @@ button:disabled {
   display: none !important;
 }
 
+/* Temporarily hide Bet Slip until we decide its placement */
+.slip-panel {
+  display: none !important;
+}
+
